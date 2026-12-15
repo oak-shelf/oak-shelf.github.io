@@ -22,6 +22,9 @@
       var raw = location.hash.replace(/^#/, "");
       try { raw = decodeURIComponent(raw); } catch (e) {}
       raw = raw.trim();
+      if (/^[0-9a-f]{32}(\/[A-Za-z0-9._-]+)?$/i.test(raw)) {
+        raw = "https://gist.githubusercontent.com/raw/" + raw;
+      }
       var app = document.getElementById("app");
       if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) {
         app.innerHTML = '<p class="err">Некорректная ссылка.</p>';
