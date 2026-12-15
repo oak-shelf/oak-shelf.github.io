@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Открыть приложение</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#111;color:#fff;display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center;padding:24px;text-align:center}
+    main{max-width:360px;width:100%}
+    a.btn,button{display:block;width:100%;box-sizing:border-box;padding:16px;margin:12px 0;border-radius:12px;font-size:16px;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+    a.btn{background:#2563eb;color:#fff}
+    button{background:#27272a;color:#e4e4e7}
+    p{color:#a1a1aa;font-size:14px;line-height:1.5}
+    .err{color:#f87171}
+  </style>
+</head>
+<body>
+  <main id="app"><p>Переход в приложение…</p></main>
+  <script>
+    (function () {
+      var raw = location.hash.replace(/^#/, "");
+      try { raw = decodeURIComponent(raw); } catch (e) {}
+      raw = raw.trim();
+      var app = document.getElementById("app");
+      if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) {
+        app.innerHTML = '<p class="err">Некорректная ссылка.</p>';
+        return;
+      }
+      var target = "v2raytun://import/" + raw;
+      var a = document.createElement("a");
+      a.className = "btn";
+      a.href = target;
+      a.textContent = "Открыть в v2RayTun";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Скопировать ссылку";
+      btn.onclick = function () {
+        navigator.clipboard.writeText(raw).then(function () {
+          btn.textContent = "Скопировано";
+        });
+      };
+      var play = document.createElement("p");
+      play.innerHTML = 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
+      app.textContent = "";
+      app.appendChild(a);
+      app.appendChild(btn);
+      app.appendChild(play);
+      location.replace(target);
+    })();
+  </script>
+</body>
+</html>
