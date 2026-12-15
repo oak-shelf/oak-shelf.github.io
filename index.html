@@ -27,11 +27,12 @@
         app.innerHTML = '<p class="err">Некорректная ссылка.</p>';
         return;
       }
-      var target = "v2raytun://import/" + raw;
+      var isWin = /Windows/i.test(navigator.userAgent);
+      var target = (isWin ? "happ://add/" : "v2raytun://import/") + raw;
       var a = document.createElement("a");
       a.className = "btn";
       a.href = target;
-      a.textContent = "Открыть в v2RayTun";
+      a.textContent = isWin ? "Открыть в Happ" : "Открыть в v2RayTun";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "Скопировать ссылку";
@@ -41,7 +42,9 @@
         });
       };
       var play = document.createElement("p");
-      play.innerHTML = 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
+      play.innerHTML = isWin
+        ? 'Нет приложения? <a href="https://github.com/Happ-proxy/happ-desktop/releases/latest" style="color:#60a5fa">Скачать Happ для Windows</a>'
+        : 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
       app.textContent = "";
       app.appendChild(a);
       app.appendChild(btn);
