@@ -19,6 +19,7 @@
   <main id="app"><p>Переход в приложение…</p></main>
   <script>
     (function () {
+      function render() {
       var raw = location.hash.replace(/^#/, "");
       try { raw = decodeURIComponent(raw); } catch (e) {}
       raw = raw.trim();
@@ -63,6 +64,9 @@
         app.appendChild(play);
         location.replace(target);
       }
+      }
+      render();
+      window.addEventListener("hashchange", render);
     })();
   </script>
 </body>
