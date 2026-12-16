@@ -35,7 +35,9 @@
         app.innerHTML = '<p class="err">Неверный формат адреса. Проверь, что ссылка скопирована целиком.</p>';
         return;
       }
-      var isWin = /Windows/i.test(navigator.userAgent);
+      var ua = navigator.userAgent;
+      var isWin = /Windows/i.test(ua);
+      var isAndroid = /Android/i.test(ua);
       var target = "v2raytun://import/" + raw;
       var a = document.createElement("a");
       a.className = "btn";
@@ -50,9 +52,13 @@
         });
       };
       var play = document.createElement("p");
-      play.innerHTML = isWin
-        ? '1. Если впервые — скачай и установи <a href="https://storage.v2raytun.com/v2RayTun_Setup.exe" style="color:#60a5fa">v2RayTun для Windows</a> (<a href="https://v2raytun.com/" style="color:#60a5fa">сайт</a>). При окне Windows нажми «Подробнее» и «Выполнить в любом случае».<br>2. Нажми «Открыть в v2RayTun» и подтверди запуск в браузере.<br>Если ничего не открылось: скопируй ссылку и вставь в v2RayTun через «+» из буфера.'
-        : 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
+      if (isWin) {
+        play.innerHTML = '1. Если впервые — скачай и установи <a href="https://storage.v2raytun.com/v2RayTun_Setup.exe" style="color:#60a5fa">v2RayTun для Windows</a> (<a href="https://v2raytun.com/" style="color:#60a5fa">сайт</a>). При окне Windows нажми «Подробнее» и «Выполнить в любом случае».<br>2. Нажми «Открыть в v2RayTun» и подтверди запуск в браузере.<br>Если ничего не открылось: скопируй ссылку и вставь в v2RayTun через «+» из буфера.';
+      } else if (isAndroid) {
+        play.innerHTML = 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
+      } else {
+        play.textContent = "Установка для этой платформы не поддерживается.";
+      }
       app.textContent = "";
       if (isWin) {
         app.appendChild(play);
@@ -62,7 +68,9 @@
         app.appendChild(a);
         app.appendChild(btn);
         app.appendChild(play);
-        location.replace(target);
+        if (isAndroid) {
+          location.replace(target);
+        }
       }
       }
       render();
