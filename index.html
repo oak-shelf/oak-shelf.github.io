@@ -26,8 +26,12 @@
         raw = "https://gist.githubusercontent.com/raw/" + raw;
       }
       var app = document.getElementById("app");
+      if (!raw) {
+        app.innerHTML = '<p class="err">Ссылка неполная: не хватает части адреса после «#». Открой ссылку целиком.</p>';
+        return;
+      }
       if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) {
-        app.innerHTML = '<p class="err">Некорректная ссылка.</p>';
+        app.innerHTML = '<p class="err">Неверный формат адреса. Проверь, что ссылка скопирована целиком.</p>';
         return;
       }
       var isWin = /Windows/i.test(navigator.userAgent);
