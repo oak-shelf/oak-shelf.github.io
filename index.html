@@ -31,11 +31,11 @@
         return;
       }
       var isWin = /Windows/i.test(navigator.userAgent);
-      var target = (isWin ? "happ://add/" : "v2raytun://import/") + raw;
+      var target = "v2raytun://import/" + raw;
       var a = document.createElement("a");
       a.className = "btn";
       a.href = target;
-      a.textContent = isWin ? "Открыть в Happ" : "Открыть в v2RayTun";
+      a.textContent = "Открыть в v2RayTun";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "Скопировать ссылку";
@@ -46,13 +46,19 @@
       };
       var play = document.createElement("p");
       play.innerHTML = isWin
-        ? 'Нет приложения? <a href="https://github.com/Happ-proxy/happ-desktop/releases/latest" style="color:#60a5fa">Скачать Happ для Windows</a>'
+        ? '1. Если впервые — скачай и установи <a href="https://storage.v2raytun.com/v2RayTun_Setup.exe" style="color:#60a5fa">v2RayTun для Windows</a> (<a href="https://v2raytun.com/" style="color:#60a5fa">сайт</a>). При окне Windows нажми «Подробнее» и «Выполнить в любом случае».<br>2. Нажми «Открыть в v2RayTun» и подтверди запуск в браузере.<br>Если ничего не открылось: скопируй ссылку и вставь в v2RayTun через «+» из буфера.'
         : 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
       app.textContent = "";
-      app.appendChild(a);
-      app.appendChild(btn);
-      app.appendChild(play);
-      location.replace(target);
+      if (isWin) {
+        app.appendChild(play);
+        app.appendChild(a);
+        app.appendChild(btn);
+      } else {
+        app.appendChild(a);
+        app.appendChild(btn);
+        app.appendChild(play);
+        location.replace(target);
+      }
     })();
   </script>
 </body>
