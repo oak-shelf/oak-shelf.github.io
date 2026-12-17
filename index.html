@@ -12,6 +12,11 @@
     a.btn{background:#2563eb;color:#fff}
     button{background:#27272a;color:#e4e4e7}
     p{color:#a1a1aa;font-size:14px;line-height:1.5}
+    .sub{margin:-4px 0 12px;font-size:12px}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#27272a;color:#d4d4d8;font-size:12px;margin:0 0 8px}
+    a.link{color:#60a5fa}
+    details{margin-top:16px;text-align:center}
+    summary{color:#71717a;font-size:13px;cursor:pointer}
     .err{color:#f87171}
   </style>
 </head>
@@ -19,59 +24,130 @@
   <main id="app"><p>Переход в приложение…</p></main>
   <script>
     (function () {
-      function render() {
-      var raw = location.hash.replace(/^#/, "");
-      try { raw = decodeURIComponent(raw); } catch (e) {}
-      raw = raw.trim();
-      if (/^[0-9a-f]{32}(\/[A-Za-z0-9._-]+)?$/i.test(raw)) {
-        raw = "https://gist.githubusercontent.com/raw/" + raw;
+      function normOs(v) {
+        v = (v || "").toLowerCase();
+        if (v === "win" || v === "windows") return "win";
+        if (v === "android") return "android";
+        if (v === "other" || v === "linux" || v === "mac" || v === "ios") return "other";
+        return "";
       }
-      var app = document.getElementById("app");
-      if (!raw) {
-        app.innerHTML = '<p class="err">Ссылка неполная: не хватает части адреса после «#». Открой ссылку целиком.</p>';
-        return;
-      }
-      if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) {
-        app.innerHTML = '<p class="err">Неверный формат адреса. Проверь, что ссылка скопирована целиком.</p>';
-        return;
-      }
-      var ua = navigator.userAgent;
-      var isWin = /Windows/i.test(ua);
-      var isAndroid = /Android/i.test(ua);
-      var target = "v2raytun://import/" + raw;
-      var a = document.createElement("a");
-      a.className = "btn";
-      a.href = target;
-      a.textContent = "Открыть в v2RayTun";
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = "Скопировать ссылку";
-      btn.onclick = function () {
-        navigator.clipboard.writeText(raw).then(function () {
-          btn.textContent = "Скопировано";
-        });
-      };
-      var play = document.createElement("p");
-      if (isWin) {
-        play.innerHTML = '1. Если впервые — скачай и установи <a href="https://storage.v2raytun.com/v2RayTun_Setup.exe" style="color:#60a5fa">v2RayTun для Windows</a> (<a href="https://v2raytun.com/" style="color:#60a5fa">сайт</a>). При окне Windows нажми «Подробнее» и «Выполнить в любом случае».<br>2. Нажми «Открыть в v2RayTun» и подтверди запуск в браузере.<br>Если ничего не открылось: скопируй ссылку и вставь в v2RayTun через «+» из буфера.';
-      } else if (isAndroid) {
-        play.innerHTML = 'Нет приложения? <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" style="color:#60a5fa">Установить из Google Play</a>';
-      } else {
-        play.textContent = "Установка для этой платформы не поддерживается.";
-      }
-      app.textContent = "";
-      if (isWin) {
-        app.appendChild(play);
-        app.appendChild(a);
-        app.appendChild(btn);
-      } else {
-        app.appendChild(a);
-        app.appendChild(btn);
-        app.appendChild(play);
-        if (isAndroid) {
-          location.replace(target);
+      function makeCopyBtn(text) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Скопировать ссылку";
+        function ok() { btn.textContent = "Скопировано"; }
+        function fail() { btn.textContent = "Не удалось скопировать"; }
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy") ? ok() : fail();
+            document.body.removeChild(ta);
+          } catch (e) { fail(); }
         }
+        btn.onclick = function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(ok, fallback);
+          } else {
+            fallback();
+          }
+        };
+        return btn;
       }
+      function render() {
+        var sp = new URLSearchParams(location.search);
+        var preview = normOs(
+          sp.get("os") ||
+          (sp.has("win") && "win") ||
+          (sp.has("windows") && "win") ||
+          (sp.has("android") && "android") ||
+          (sp.has("other") && "other") || ""
+        );
+        var raw = location.hash.replace(/^#/, "").trim();
+        raw = raw.replace(/[?&](?:os=)?(windows|win|android|other|linux|mac|ios)$/i, function (_, m) {
+          preview = normOs(m);
+          return "";
+        });
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        raw = raw.trim();
+        if (/^[0-9a-f]{32}(\/[A-Za-z0-9._-]+)?$/i.test(raw)) {
+          raw = "https://gist.githubusercontent.com/raw/" + raw;
+        }
+        var app = document.getElementById("app");
+        if (!raw) {
+          app.innerHTML = '<p class="err">Ссылка неполная: не хватает части адреса после «#». Открой ссылку целиком.</p>';
+          return;
+        }
+        if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) {
+          app.innerHTML = '<p class="err">Неверный формат адреса. Проверь, что ссылка скопирована целиком.</p>';
+          return;
+        }
+        var ua = navigator.userAgent;
+        var os = preview || (/Windows/i.test(ua) ? "win" : /Android/i.test(ua) ? "android" : "other");
+        var playUrl = "https://play.google.com/store/apps/details?id=com.v2raytun.android";
+        var winUrl = "https://storage.v2raytun.com/v2RayTun_Setup.exe";
+        var directTarget = "v2raytun://import/" + raw;
+        var isWv = /; wv\)/i.test(ua);
+        var useIntent = os === "android" && /Chrome/i.test(ua) && !/Firefox|FxiOS/i.test(ua) && !isWv && !/[#;]/.test(raw);
+        var btnTarget = useIntent
+          ? "intent://import/" + raw + "#Intent;scheme=v2raytun;package=com.v2raytun.android;S.browser_fallback_url=" + encodeURIComponent(playUrl) + ";end"
+          : directTarget;
+        var a = document.createElement("a");
+        a.className = "btn";
+        a.href = btnTarget;
+        a.textContent = "Открыть в приложении";
+        app.textContent = "";
+        if (preview) {
+          var pill = document.createElement("p");
+          pill.className = "pill";
+          pill.textContent = "Предпросмотр: " + (preview === "win" ? "Windows" : preview === "android" ? "Android" : "другая ОС");
+          app.appendChild(pill);
+        }
+        app.appendChild(a);
+        if (os === "android") {
+          var sub = document.createElement("p");
+          sub.className = "sub";
+          sub.textContent = "Если не открылось само";
+          var install = document.createElement("p");
+          install.innerHTML = 'Нет приложения? <a class="link" href="' + playUrl + '" target="_blank" rel="noopener">Установить из Google Play</a>';
+          var det = document.createElement("details");
+          var sum = document.createElement("summary");
+          sum.textContent = "Не открылось?";
+          var help = document.createElement("p");
+          help.textContent = "Открой приложение, нажми «+» и вставь из буфера. Если открыто в мессенджере, нажми ⋮ и выбери «Открыть в браузере».";
+          det.appendChild(sum);
+          det.appendChild(makeCopyBtn(raw));
+          if (useIntent) {
+            var altP = document.createElement("p");
+            var altA = document.createElement("a");
+            altA.className = "link";
+            altA.href = directTarget;
+            altA.textContent = "Попробовать прямую ссылку";
+            altP.appendChild(altA);
+            det.appendChild(altP);
+          }
+          det.appendChild(help);
+          app.appendChild(sub);
+          app.appendChild(install);
+          app.appendChild(det);
+          if (!preview) {
+            location.replace(directTarget);
+          }
+        } else if (os === "win") {
+          app.appendChild(makeCopyBtn(raw));
+          var winP = document.createElement("p");
+          winP.innerHTML = 'Нет приложения? <a class="link" href="' + winUrl + '">Скачать для Windows</a> (<a class="link" href="https://v2raytun.com/" target="_blank" rel="noopener">сайт</a>). При окне Windows нажми «Подробнее» и «Выполнить в любом случае». После установки нажми «Открыть в приложении».';
+          app.appendChild(winP);
+        } else {
+          app.appendChild(makeCopyBtn(raw));
+          var otherP = document.createElement("p");
+          otherP.textContent = "Установка для этой платформы не поддерживается.";
+          app.appendChild(otherP);
+        }
       }
       render();
       window.addEventListener("hashchange", render);
